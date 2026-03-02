@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KYARA DESING</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #f8cdda, #fbc2eb);
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+h1 {
+    background-color: #c2185b;
+    color: white;
+    padding: 15px;
+    margin: 0;
+}
+
+img {
+    width: 80%;
+    max-width: 300px;
+    margin-top: 15px;
+    border-radius: 15px;
+}
+
+#chatbox {
+    width: 90%;
+    max-width: 450px;
+    height: 500px;
+    background: white;
+    margin: 20px auto;
+    padding: 15px;
+    overflow-y: auto;
+    border-radius: 15px;
+    box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+    text-align: left;
+}
+
+input {
+    width: 65%;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: none;
+    background-color: #c2185b;
+    color: white;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+button:hover {
+    background-color: #ad1457;
+}
+
+.mensaje-usuario { color: #1565c0; }
+.mensaje-bot { color: #2e7d32; }
+</style>
+</head>
+
+<body>
+
+<h1>KYARA DESING 👠</h1>
+
+<img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2" alt="Zapatos elegantes">
+
+<div id="chatbox"></div>
+
+<div style="margin-bottom:20px;">
+<input type="text" id="mensaje" placeholder="Escribe aquí...">
+<button onclick="responder()">Enviar</button>
+</div>
+
+<script>
+let paso = 0;
+let cantidad = 0;
+let talla = "";
+let color = "";
+let material = "";
+let modelo = "";
+let precioUnitario = 0;
+let costoEnvio = 5;
+let carrito = [];
+
+const modelosImagenes = {
+    "tacon": "https://images.unsplash.com/photo-1511556532299-8f662fc26c06",
+    "plano": "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519",
+    "deportivo": "https://images.unsplash.com/photo-1542291026-7eec264c27ff"
+};
+
+function normalizar(texto) {
+    return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function mostrarBotones(opciones) {
+    let chatbox = document.getElementById("chatbox");
+    let contenedor = document.createElement("div");
+    contenedor.style.marginTop = "10px";
+    opciones.forEach(opcion => {
+        let btn = document.createElement("button");
+        btn.innerText = opcion;
+        btn.onclick = () => seleccionarOpcion(opcion);
+        contenedor.appendChild(btn);
+    });
+    chatbox.appendChild(contenedor);
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function seleccionarOpcion(valor) {
+    document.getElementById("mensaje").value = valor;
+    responder();
+}
+
+function agregarAlCarrito() {
+    carrito.push({
+        cantidad,
+        talla,
+        color,
+        material,
+        modelo,
+        precioUnitario
+    });
+}
+
+function mostrarResumenCarrito() {
+    let chatbox = document.getElementById("chatbox");
+    let total = 0;
+    let html = "🛒 <b>RESUMEN DEL CARRITO</b><br><br>";
+    carrito.forEach((p, i) => {
+        let subtotal = p.cantidad * p.precioUnitario;
+        total += subtotal;
+        html += `Producto ${i+1}: ${p.cantidad} pares, Talla ${p.talla}, Color ${p.color}, Material ${p.material}, Modelo ${p.modelo}, Subtotal: $${subtotal}<br>`;
+    });
+
+    // Calcular envío
+    let envio = total > 3*50 ? 0 : 5;
+    total += envio;
+    html += `<br>Envío: $${envio}<br>`;
+    html += `<b>Total a pagar: $${total}</b>`;
+    chatbox.innerHTML += `<p class='mensaje-bot'><b>Adriana:</b><br>${html}</p>`;
+    chatbox.scrollTop = chatbox.scrollHeight;
+    carrito = []; // vaciar carrito después de mostrar resumen
+}
+
+function responder() {
+    let input = document.getElementById("mensaje");
+    let mensajeOriginal = input.value;
+    let mensaje = normalizar(mensajeOriginal);
+    let chatbox = document.getElementById("chatbox");
+
+    if(mensajeOriginal.trim() === "") return;
+
+    chatbox.innerHTML += "<p class='mensaje-usuario'><b>Tú:</b> " + mensajeOriginal + "</p>";
+
+    let respuesta = "";
+
+    if(paso === 0) {
+        respuesta = "¡Bienvenida a KYARA DESING 💕! ¿Deseas comprar zapatos?";
+        paso = 1;
+        chatbox.innerHTML += "<p class='mensaje-bot'><b>Adriana:</b><br>" + respuesta + "</p>";
+        mostrarBotones(["Sí","No"]);
+        input.value = "";
+        return;
+    }
+
+    if(paso === 1) {
+        if(mensaje === "si") {
+            respuesta = "¿Cuántos pares deseas?";
+            paso = 2;
+        } else {
+            respuesta = "Gracias por visitarnos 💖";
+            paso = 0;
+        }
+    }
+    else if(paso === 2) {
+        cantidad = parseInt(mensaje);
+        if(!isNaN(cantidad)){
+            respuesta = "Selecciona tu talla:";
+            paso = 3;
+            chatbox.innerHTML += "<p class='mensaje-bot'><b>Adriana:</b><br>" + respuesta + "</p>";
+            mostrarBotones(["36","37","38","39","40"]);
+            input.value = "";
+            return;
+        } else {
+            respuesta = "Por favor escribe un número válido.";
+        }
+    }
+    else if(paso === 3) {
+        talla = mensajeOriginal;
+        respuesta = "Selecciona el color:";
+        paso = 4;
+        chatbox.innerHTML += "<p class='mensaje-bot'><b>Adriana:</b><br>" + respuesta + "</p>";
+        mostrarBotones(["Negro","Beige","Rojo","Blanco"]);
+        input.value = "";
+        return;
+    }
+    else if(paso === 4) {
+        color = mensajeOriginal;
+        respuesta = "Selecciona el material:";
+        paso = 5;
+        chatbox.innerHTML += "<p class='mensaje-bot'><b>Adriana:</b><br>" + respuesta + "</p>";
+        mostrarBotones(["Cuero Natural","Sintético"]);
+        input.value = "";
+        return;
+    }
+    else if(paso === 5) {
+        material = mensajeOriginal;
+        precioUnitario = mensaje.includes("natural") ? 80 : 50;
+        respuesta = "Selecciona el modelo:";
+        paso = 6;
+        chatbox.innerHTML += "<p class='mensaje-bot'><b>Adriana:</b><br>" + respuesta + "</p>";
+        mostrarBotones(["Tacón","Plano","Deportivo"]);
+        input.value = "";
+        return;
+    }
+    else if(paso === 6) {
+        modelo = mensajeOriginal;
+        let imagen = modelosImagenes[normalizar(modelo)];
+        if(imagen){
+            chatbox.innerHTML += `<img src="${imagen}" width="200" style="border-radius:10px;margin-top:10px;">`;
+        }
+        agregarAlCarrito();
+        paso = 7;
+        respuesta = "Producto agregado al carrito 🎉\n\n¿Deseas agregar otro producto?";
+        chatbox.innerHTML += "<p class='mensaje-bot'><b>Adriana:</b><br>" + respuesta.replace(/\n/g,"<br>") + "</p>";
+        mostrarBotones(["Sí","No"]);
+        input.value = "";
+        return;
+    }
+    else if(paso === 7) {
+        if(mensaje === "si") {
+            paso = 0;
+            responder(); // iniciar nuevo producto
+        } else {
+            mostrarResumenCarrito();
+            respuesta = "¿Deseas confirmar tu pedido y recibir comprobante?";
+            paso = 8;
+        }
+    }
+    else if(paso === 8) {
+        if(mensaje === "si") {
+            let fecha = new Date().toLocaleString();
+            respuesta = "✅ PEDIDO CONFIRMADO\n\nFecha: "+fecha+"\nGracias por confiar en KYARA DESING 💕\nTu pedido llegará en 3 a 5 días hábiles 🚚";
+            paso = 0;
+        } else {
+            respuesta = "Pedido cancelado 💔";
+            paso = 0;
+        }
+    }
+
+    chatbox.innerHTML += "<p class='mensaje-bot'><b>Adriana:</b><br>" + respuesta.replace(/\n/g,"<br>") + "</p>";
+    input.value = "";
+    chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+document.getElementById("mensaje").addEventListener("keydown", function(event){
+    if(event.key === "Enter"){
+        responder();
+    }
+});
+
+window.onload = function(){
+    responder();
+};
+
+</script>
+
+</body>
+</html>
